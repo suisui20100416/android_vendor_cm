@@ -64,8 +64,11 @@ ifneq ($(TARGET_BUILD_VARIANT),user)
 PRODUCT_PROPERTY_OVERRIDES += persist.sys.dun.override=0
 endif
 
-ifneq ($(TARGET_BUILD_VARIANT),eng)
-# Enable ADB authentication
+ifneq ($(TARGET_BUILD_VARIANT),user)
+# CM_AGS_W09: 调试版（userdebug/eng）免 adb 授权，便于自动化调试与
+# adb root；正式版（user）要求 USB 调试授权。
+ADDITIONAL_DEFAULT_PROPERTIES += ro.adb.secure=0
+else
 ADDITIONAL_DEFAULT_PROPERTIES += ro.adb.secure=1
 endif
 
@@ -152,8 +155,10 @@ PRODUCT_PACKAGES += \
     librsjni
 
 # Custom CM packages
+# CM_AGS_W09: 不打包 AudioFX —— 本机 AudioEffect 引擎不可用
+# （AudioFlinger cannot create effect, status -22），该服务会反复
+# NPE 崩溃（AudioFxService.onStartCommand SessionManager 为 null）。
 PRODUCT_PACKAGES += \
-    AudioFX \
     CMFileManager \
     CMSettingsProvider \
     CMUpdater \
